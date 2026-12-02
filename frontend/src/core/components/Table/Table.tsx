@@ -7,6 +7,7 @@ import {
 	Stack,
 	TableBody,
 	TableCell,
+	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow,
@@ -33,9 +34,11 @@ type RowsPerPageType = (typeof RowsPerPageRange)[number];
 interface TableProps<T> {
 	title?: React.ReactNode;
 	head?: React.ReactNode[];
+	columnWidths?: (string | number | undefined)[];
 	itemName?: string;
 	items: T[];
 	rowsPerPage?: RowsPerPageType;
+
 	getId?: (item: T) => string;
 
 	renderRow?: (item: T) => React.ReactNode[];
@@ -198,7 +201,10 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 	const renderTable = () => {
 		const paginatedItems: T[] = applyPagination(props.items, page, rowsPerPage);
 		return (
-			<>
+			<TableContainer
+				sx={{
+					overflowX: 'auto',
+				}}>
 				{props.onReorder ? (
 					<DragDropContext onDragEnd={handleDragEnd}>
 						<MUI.Table
@@ -215,7 +221,13 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 									/>
 									{/* Header cells */}
 									{props.head?.map((node: React.ReactNode, index: number) => (
-										<TableCell key={index}>{node}</TableCell>
+										<TableCell
+											key={index}
+											sx={{
+												width: props.columnWidths?.[index],
+											}}>
+											{node}
+										</TableCell>
 									))}
 								</TableRow>
 							</TableHead>
@@ -277,11 +289,18 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 						</MUI.Table>
 					</DragDropContext>
 				) : (
-					<MUI.Table>
+					<MUI.Table
+						sx={{
+							tableLayout: props.columnWidths ? 'fixed' : 'auto',
+						}}>
 						<TableHead>
 							<TableRow>
 								{props.head?.map((node: React.ReactNode, index: number) => (
-									<TableCell key={index}>{node}</TableCell>
+									<TableCell
+										key={index}
+										sx={{ width: props.columnWidths?.[index] }}>
+										{node}
+									</TableCell>
 								))}
 							</TableRow>
 						</TableHead>
@@ -302,7 +321,7 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 						</TableBody>
 					</MUI.Table>
 				)}
-			</>
+			</TableContainer>
 		);
 	};
 
@@ -323,8 +342,13 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 							direction='row'
 							sx={{
 								alignItems: 'center',
+								flexWrap: 'nowrap',
 								justifyContent: props.onCreate ? 'space-between' : 'flex-end',
+								overflowX: 'auto',
 								width: '100%',
+								'& > *': {
+									flexShrink: 0,
+								},
 							}}>
 							{/* Add button */}
 							{props.onCreate && (
@@ -345,6 +369,24 @@ export const Table = <T,>(props: TableProps<T>): React.JSX.Element => {
 								onPageChange={handlePageChange}
 								onRowsPerPageChange={handleRowsPerPageChange}
 								rowsPerPageOptions={Array.from(RowsPerPageRange)}
+								labelRowsPerPage='Rows'
+								sx={{
+									overflow: 'visible',
+									'.MuiTablePagination-toolbar': {
+										flexWrap: 'nowrap',
+										justifyContent: 'flex-end',
+										paddingLeft: '8px',
+									},
+									'.MuiTablePagination-spacer': {
+										display: 'none',
+									},
+									'.MuiTablePagination-input': {
+										marginRight: '16px',
+									},
+									'.MuiTablePagination-actions': {
+										marginLeft: '8px',
+									},
+								}}
 							/>
 						</Stack>
 					</Card>

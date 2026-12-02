@@ -15,6 +15,7 @@ export const IdentityBadge = (props: IdentityBadgeProps): React.JSX.Element => {
 		return (
 			<Chip
 				label={props.id}
+				title={props.id}
 				icon={
 					<Grid3x3Icon
 						color='inherit'
@@ -35,10 +36,13 @@ export const IdentityBadge = (props: IdentityBadgeProps): React.JSX.Element => {
 				sx={{
 					...props.sx,
 					color: color,
+					maxWidth: '100%',
 					paddingX: '5px',
 					'.MuiChip-label': {
 						fontSize: '0.7rem',
+						overflow: 'hidden',
 						paddingX: '3px',
+						textOverflow: 'ellipsis',
 						userSelect: 'text',
 					},
 					'.MuiChip-icon': {
