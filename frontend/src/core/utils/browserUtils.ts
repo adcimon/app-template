@@ -9,6 +9,10 @@ export namespace BrowserUtils {
 		return result.platform.type == 'desktop';
 	};
 
+	export const isChromium = (): boolean => {
+		return result.engine.name === 'Blink';
+	};
+
 	export const isWebGLSupported = (): boolean => {
 		try {
 			const canvas: HTMLCanvasElement = document.createElement('canvas');
