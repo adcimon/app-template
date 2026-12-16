@@ -26,13 +26,22 @@ export class AudioOutput {
 	}
 
 	public async setDevice(deviceId: string): Promise<void> {
-		if (deviceId === this.deviceId || !('setSinkId' in this.element)) {
+		const sinkId: string = deviceId === 'default' ? '' : deviceId;
+		if (sinkId === this.deviceId || !('setSinkId' in this.element)) {
 			return;
 		}
 
-		await this.element.setSinkId(deviceId);
+		try {
+			await this.element.setSinkId(sinkId);
+			this.deviceId = sinkId;
+		} catch (error: any) {
+			if (sinkId === '') {
+				throw error;
+			}
 
-		this.deviceId = deviceId;
+			await this.element.setSinkId('');
+			this.deviceId = '';
+		}
 	}
 
 	public setVolume(volume: number): void {
